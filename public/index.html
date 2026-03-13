@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PIN Share - File Sharing with PIN</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: #f0f0f0;
+            color: #666;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .message-area textarea {
+            width: 100%;
+            height: 120px;
+            padding: 15px;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            font-size: 14px;
+            resize: none;
+            outline: none;
+        }
+
+        .message-area textarea:focus {
+            border-color: #764ba2;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+        }
+
+        .upload-area:hover {
+            background: #e8eaff;
+            border-color: #764ba2;
+        }
+
+        .upload-area.dragover {
+            background: #e8eaff;
+            border-color: #764ba2;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .upload-text span {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .file-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .file-info.show {
+            display: block;
+        }
+
+        .file-info h4 {
+            color: #2e7d32;
+            margin-bottom: 5px;
+        }
+
+        .file-info p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #e3f2fd;
+            border-radius: 15px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result h3 {
+            color: #1565c0;
+            margin-bottom: 15px;
+        }
+
+        .pin-display {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .pin-display .pin {
+            font-size: 40px;
+            font-weight: bold;
+            color: #667eea;
+            letter-spacing: 10px;
+        }
+
+        .link-box {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .link-box input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .copy-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .copy-btn:hover {
+            background: #45a049;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .supported-files {
+            margin-top: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>📤 PIN Share</h1>
+            <p>Secure file sharing with 4-digit PIN</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('file')">📁 Share File</button>
+            <button class="tab" onclick="showTab('message')">💬 Share Message/Link</button>
+        </div>
+
+        <div id="fileTab">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📁</div>
+                <div class="upload-text">
+                    <span>Click to select file</span> or drag & drop<br>
+                    PDF, JPG, DOC, Excel supported
+                </div>
+            </div>
+
+            <input type="file" id="fileInput">
+
+            <div class="file-info" id="fileInfo">
+                <h4>📄 Selected File</h4>
+                <p id="fileName">filename.pdf</p>
+                <p id="fileSize">Size: 2.5 MB</p>
+            </div>
+
+            <button class="btn btn-primary" id="uploadBtn" disabled onclick="uploadFile()">Upload File</button>
+        </div>
+
+        <div id="messageTab" style="display: none;">
+            <div class="message-area">
+                <textarea id="messageInput" placeholder="Type your message or paste link here...&#10;Example: Join meeting at https://meet.google.com/abc-defg"></textarea>
+            </div>
+            <button class="btn btn-primary" id="shareMsgBtn" onclick="shareMessage()">Share Message</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 10px;">Uploading file...</p>
+        </div>
+
+        <button class="btn btn-primary" id="uploadBtn" disabled>Upload File</button>
+
+        <div class="result" id="result">
+            <h3>✅ File Uploaded Successfully!</h3>
+            <div class="pin-display">
+                <p style="color: #666; font-size: 14px; margin-bottom: 10px;">Share this PIN with receiver:</p>
+                <div class="pin" id="displayPin">----</div>
+            </div>
+            <div class="link-box">
+                <p style="color: #666; font-size: 14px; margin-bottom: 5px;">Download Link:</p>
+                <input type="text" id="downloadLink" readonly>
+                <button class="copy-btn" onclick="copyLink()">🔗 Copy Link</button>
+            </div>
+
+            <p style="margin-top: 15px; color: #666; font-size: 12px; text-align: center;">
+            <p style="margin-top: 15px; color: #666; font-size: 12px; text-align: center;">
+                ⏰ Link expires in 1 hour
+            </p>
+        </div>
+
+        <div class="supported-files">
+            Supported: PDF, DOC, DOCX, JPG, JPEG, PNG, XLS, XLSX, TXT
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+
+        let selectedFile = null;
+
+        function showTab(tabName) {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            
+            if (tabName === 'file') {
+                tabs[0].classList.add('active');
+                document.getElementById('fileTab').style.display = 'block';
+                document.getElementById('messageTab').style.display = 'none';
+            } else {
+                tabs[1].classList.add('active');
+                document.getElementById('fileTab').style.display = 'none';
+                document.getElementById('messageTab').style.display = 'block';
+            }
+        }
+
+        async function shareMessage() {
+            const message = document.getElementById('messageInput').value.trim();
+            if (!message) {
+                alert('Please enter a message or link');
+                return;
+            }
+
+            loading.classList.add('show');
+
+            try {
+                const response = await fetch('/api/share-message', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+                loading.classList.remove('show');
+
+                if (data.success) {
+                    document.getElementById('displayPin').textContent = data.pin;
+                    document.getElementById('downloadLink').value = window.location.origin + data.viewUrl;
+                    result.classList.add('show');
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                loading.classList.remove('show');
+                alert('Failed to share message');
+            }
+        }
+
+        // Click to upload
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        // File selected
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                selectedFile = e.target.files[0];
+                showFileInfo();
+            }
+        });
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                selectedFile = e.dataTransfer.files[0];
+                showFileInfo();
+            }
+        });
+
+        function showFileInfo() {
+            document.getElementById('fileName').textContent = selectedFile.name;
+            document.getElementById('fileSize').textContent = 'Size: ' + formatFileSize(selectedFile.size);
+            fileInfo.classList.add('show');
+            uploadBtn.disabled = false;
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        // Upload file
+        uploadBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            loading.classList.add('show');
+            uploadBtn.disabled = true;
+            result.classList.remove('show');
+
+            try {
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                loading.classList.remove('show');
+
+                if (data.success) {
+                    document.getElementById('displayPin').textContent = data.pin;
+                    document.getElementById('downloadLink').value = window.location.origin + data.downloadUrl;
+                    result.classList.add('show');
+                } else {
+                    alert('Upload failed: ' + data.error);
+                    uploadBtn.disabled = false;
+                }
+            } catch (error) {
+                loading.classList.remove('show');
+                alert('Upload failed. Please try again.');
+                uploadBtn.disabled = false;
+            }
+        });
+
+        function copyLink() {
+            const linkInput = document.getElementById('downloadLink');
+            linkInput.select();
+            document.execCommand('copy');
+            alert('Link copied to clipboard!');
+        }
+    </script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PIN Share - View Message</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #11998e;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .message-box {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 5px solid #11998e;
+        }
+
+        .message-box p {
+            color: #333;
+            font-size: 16px;
+            word-break: break-word;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        .link-btn {
+            display: inline-block;
+            color: #11998e;
+            text-decoration: underline;
+            word-break: break-all;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .home-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .home-link a {
+            color: #11998e;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .home-link a:hover {
+            text-decoration: underline;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #11998e;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>💬 Message</h1>
+            <p>Shared with you via PIN Share</p>
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 15px;">Loading message...</p>
+        </div>
+
+        <div id="messageContent" style="display: none;">
+            <div class="message-box" id="messageBox"></div>
+            <div class="home-link">
+                <a href="/">← Share something</a>
+            </div>
+        </div>
+
+        <div id="errorMsg" class="error" style="display: none;">
+            <p>❌ Message not found or expired</p>
+        </div>
+    </div>
+
+    <script>
+        const pin = window.location.pathname.split('/').pop();
+
+        async function loadMessage() {
+            try {
+                const response = await fetch('/api/view/' + pin);
+                const data = await response.json();
+
+                document.getElementById('loading').style.display = 'none';
+
+                if (data.message) {
+                    const messageBox = document.getElementById('messageBox');
+                    
+                    // Check if message contains a link
+                    const urlRegex = /(https?:\/\/[^\s]+)/g;
+                    const messageWithLinks = data.message.replace(urlRegex, '<a href="$1" target="_blank" class="link-btn">$1</a>');
+                    
+                    messageBox.innerHTML = '<p>' + messageWithLinks + '</p>';
+                    document.getElementById('messageContent').style.display = 'block';
+                } else {
+                    document.getElementById('errorMsg').style.display = 'block';
+                }
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('errorMsg').style.display = 'block';
+            }
+        }
+
+        loadMessage();
+    </script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PIN Share - Download File</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #11998e;
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .pin-input-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .pin-input-container label {
+            display: block;
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .pin-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .pin-input {
+            width: 60px;
+            height: 70px;
+            text-align: center;
+            font-size: 32px;
+            font-weight: bold;
+            border: 3px solid #11998e;
+            border-radius: 10px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .pin-input:focus {
+            border-color: #38ef7d;
+            box-shadow: 0 0 15px rgba(56, 239, 125, 0.3);
+        }
+
+        .pin-input.error {
+            border-color: #f44336;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(17, 153, 142, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .file-preview {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background: #e8f5e9;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .file-preview.show {
+            display: block;
+        }
+
+        .file-preview h3 {
+            color: #2e7d32;
+            margin-bottom: 15px;
+        }
+
+        .file-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .file-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .file-size {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .download-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .download-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #11998e;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-msg {
+            color: #f44336;
+            margin-top: 15px;
+            text-align: center;
+            display: none;
+        }
+
+        .error-msg.show {
+            display: block;
+        }
+
+        .home-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .home-link a {
+            color: #11998e;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .home-link a:hover {
+            text-decoration: underline;
+        }
+
+        .instructions {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .instructions p {
+            color: #e65100;
+            font-size: 14px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>📥 PIN Share</h1>
+            <p>Download your shared file</p>
+        </div>
+
+        <div class="instructions">
+            <p>🔐 Enter the 4-digit PIN shared by the sender</p>
+        </div>
+
+        <div class="pin-input-container">
+            <label>Enter 4-digit PIN:</label>
+            <div class="pin-inputs">
+                <input type="text" class="pin-input" maxlength="1" id="pin1" autocomplete="off">
+                <input type="text" class="pin-input" maxlength="1" id="pin2" autocomplete="off">
+                <input type="text" class="pin-input" maxlength="1" id="pin3" autocomplete="off">
+                <input type="text" class="pin-input" maxlength="1" id="pin4" autocomplete="off">
+            </div>
+            <div class="error-msg" id="errorMsg">Invalid PIN or expired link</div>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 10px;">Verifying PIN...</p>
+        </div>
+
+        <button class="btn btn-primary" id="verifyBtn" onclick="verifyPin()">Verify PIN</button>
+
+        <div class="file-preview" id="filePreview">
+            <div class="file-icon" id="fileIcon">📄</div>
+            <h3>✅ File Found!</h3>
+            <div class="file-name" id="previewFileName">document.pdf</div>
+            <div class="file-size" id="previewFileSize">Size: 2.5 MB</div>
+            <button class="download-btn" onclick="downloadFile()">⬇️ Download File</button>
+        </div>
+
+        <div class="home-link">
+            <a href="/">← Upload a file</a>
+        </div>
+    </div>
+
+    <script>
+        const pinInputs = [
+            document.getElementById('pin1'),
+            document.getElementById('pin2'),
+            document.getElementById('pin3'),
+            document.getElementById('pin4')
+        ];
+        const errorMsg = document.getElementById('errorMsg');
+        const loading = document.getElementById('loading');
+        const filePreview = document.getElementById('filePreview');
+        const verifyBtn = document.getElementById('verifyBtn');
+
+        let currentPin = '';
+        let verifiedFile = null;
+
+        // Get PIN from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlPin = urlParams.get('pin');
+
+        // Auto-fill if PIN in URL
+        if (urlPin && urlPin.length === 4) {
+            const pins = urlPin.split('');
+            pins.forEach((digit, index) => {
+                if (pinInputs[index]) {
+                    pinInputs[index].value = digit;
+                }
+            });
+            currentPin = urlPin;
+            verifyPin();
+        }
+
+        // Handle PIN input
+        pinInputs.forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                errorMsg.classList.remove('show');
+                filePreview.classList.remove('show');
+                
+                const value = e.target.value;
+                if (value.length === 1) {
+                    if (index < 3) {
+                        pinInputs[index + 1].focus();
+                    }
+                }
+                updatePin();
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace') {
+                    if (input.value === '' && index > 0) {
+                        pinInputs[index - 1].focus();
+                    }
+                }
+                if (e.key === 'Enter') {
+                    verifyPin();
+                }
+            });
+
+            input.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const pasteData = e.clipboardData.getData('text');
+                const digits = pasteData.replace(/\D/g, '').split('').slice(0, 4);
+                digits.forEach((digit, i) => {
+                    if (pinInputs[i]) {
+                        pinInputs[i].value = digit;
+                    }
+                });
+                updatePin();
+                if (digits.length === 4) {
+                    pinInputs[3].focus();
+                }
+            });
+        });
+
+        function updatePin() {
+            currentPin = pinInputs.map(input => input.value).join('');
+            if (currentPin.length === 4) {
+                verifyBtn.disabled = false;
+            } else {
+                verifyBtn.disabled = true;
+            }
+        }
+
+        async function verifyPin() {
+            if (currentPin.length !== 4) {
+                showError('Please enter 4-digit PIN');
+                return;
+            }
+
+            loading.classList.add('show');
+            errorMsg.classList.remove('show');
+            verifyBtn.disabled = true;
+
+            try {
+                const response = await fetch('/api/verify', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ pin: currentPin })
+                });
+
+                const data = await response.json();
+                loading.classList.remove('show');
+
+                if (data.valid) {
+                    verifiedFile = data;
+                    document.getElementById('previewFileName').textContent = data.fileName;
+                    document.getElementById('previewFileSize').textContent = 'Size: ' + data.fileSize;
+                    document.getElementById('fileIcon').textContent = getFileIcon(data.fileName);
+                    filePreview.classList.add('show');
+                    verifyBtn.textContent = '✓ PIN Verified';
+                } else {
+                    showError(data.error || 'Invalid PIN');
+                    pinInputs.forEach(input => {
+                        input.classList.add('error');
+                        setTimeout(() => input.classList.remove('error'), 500);
+                    });
+                    verifyBtn.disabled = false;
+                }
+            } catch (error) {
+                loading.classList.remove('show');
+                showError('Verification failed. Please try again.');
+                verifyBtn.disabled = false;
+            }
+        }
+
+        function showError(msg) {
+            errorMsg.textContent = msg;
+            errorMsg.classList.add('show');
+        }
+
+        function getFileIcon(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            const icons = {
+                'pdf': '📕',
+                'doc': '📘',
+                'docx': '📘',
+                'xls': '📗',
+                'xlsx': '📗',
+                'jpg': '🖼️',
+                'jpeg': '🖼️',
+                'png': '🖼️',
+                'gif': '🖼️',
+                'txt': '📝'
+            };
+            return icons[ext] || '📄';
+        }
+
+        function downloadFile() {
+            window.location.href = '/api/download/' + currentPin;
+        }
+    </script>
+</body>
+</html>
